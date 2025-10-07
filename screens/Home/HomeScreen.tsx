@@ -1,21 +1,37 @@
 import { Button } from '@/components/buttons/PrimaryButton';
 import { ThemedText } from '@/components/typography/ThemedText';
 import { usePlayersStore } from '@/store/usePlayersStore';
+import { getTeamHeaderBg } from '@/utils/ui';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Modal, Platform, Pressable, View } from 'react-native';
+import { FlatList, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 
 export const HomeScreen = () => {
+  const router = useRouter();
   const tabBarHeight = useBottomTabBarHeight();
   const bottomInset = Platform.OS === 'ios' ? tabBarHeight : 0;
   const selectedCount = usePlayersStore((s) => s.players.filter((p) => p.active).length);
   const generatedTeams = usePlayersStore((s) => s.generatedTeams);
   const randomizeTeams = usePlayersStore((s) => s.randomizeTeams);
   const movePlayerToTeam = usePlayersStore((s) => s.movePlayerToTeam);
-  // const [query, setQuery] = useState('');
   const [movePlayerId, setMovePlayerId] = useState<string | null>(null);
 
-  const openMove = (playerId: string) => setMovePlayerId(playerId);
+  const displayRole = (role: string) => {
+    switch (role) {
+      case 'striker':
+        return 'ST';
+      case 'defender':
+        return 'DF';
+      case 'playmaker':
+        return 'PM';
+      case 'any':
+        return 'A';
+      default:
+        return role;
+    }
+  };
+
   const closeMove = () => setMovePlayerId(null);
   const handleMove = (teamId: string) => {
     if (movePlayerId) movePlayerToTeam(movePlayerId, teamId);
@@ -23,33 +39,42 @@ export const HomeScreen = () => {
   };
 
   return (
-    <View className="flex-1 px-5 bg-surfaceSecondary dark:bg-surfaceSecondary-dark">
-      <View className="absolute top-0 right-0 left-0 z-10 px-5 py-2 bg-surfaceSecondary dark:bg-surfaceSecondary-dark">
-        <Button title={`Selected Players (${selectedCount})`} variant="secondary" />
-      </View>
-
-      <View style={{ paddingTop: 64, paddingBottom: bottomInset + 80 }} className="flex-1">
+    <View className="flex-1 px-2 bg-surfaceSecondary dark:bg-surfaceSecondary-dark">
+      <View style={{ paddingTop: 6, paddingBottom: bottomInset + 70 }} className="flex-1">
         <View className="flex-1">
           <FlatList
             data={generatedTeams}
             keyExtractor={(t) => t.id}
             horizontal
             showsHorizontalScrollIndicator={false}
+            showsVerticalScrollIndicator={false}
             ItemSeparatorComponent={() => <View className="w-3" />}
-            renderItem={({ item }) => (
-              <View className="p-4 w-80 bg-surfacePrimary dark:bg-surfacePrimary-dark">
-                <View className="items-center px-3 py-2 border border-borderPrimaryDefault">
+            renderItem={({ item, index }) => (
+              <View
+                className="p-4 w-80 bg-surfacePrimary dark:bg-surfacePrimary-dark"
+                style={{ height: '100%' }}
+              >
+                <View
+                  className="items-center px-3 py-2 border border-borderPrimaryDefault"
+                  style={{ backgroundColor: getTeamHeaderBg(index) }}
+                >
                   <ThemedText weight="medium" color="text" className="text-center">
                     {item.name}
                   </ThemedText>
                 </View>
-                <View className="mt-3">
+                <ScrollView className="flex-1 mt-3" nestedScrollEnabled>
                   {item.players.map((p) => (
-                    <Pressable key={p.id} className="py-1" onLongPress={() => openMove(p.id)}>
-                      <Button title={p.name} variant="ghost" />
+                    <Pressable
+                      key={p.id}
+                      className="py-1"
+                      onLongPress={() =>
+                        router.push({ pathname: '/(content)/players/[id]', params: { id: p.id } })
+                      }
+                    >
+                      <Button title={`${p.name} (${displayRole(p.role as any)})`} variant="ghost" />
                     </Pressable>
                   ))}
-                </View>
+                </ScrollView>
               </View>
             )}
           />
@@ -74,8 +99,12 @@ export const HomeScreen = () => {
         </View>
       </Modal>
 
-      <View className="absolute right-0 left-0 px-5 pb-5" style={{ bottom: bottomInset }}>
-        <Button title="Randomize Teams" disabled={false} onPress={() => randomizeTeams()} />
+      <View className="absolute right-0 left-0 px-2 pb-2" style={{ bottom: bottomInset }}>
+        <Button
+          title="Generate Teams"
+          disabled={selectedCount <= 1}
+          onPress={() => randomizeTeams()}
+        />
       </View>
     </View>
   );

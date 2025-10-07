@@ -37,9 +37,9 @@ export default function RootLayout() {
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen
-            name="(content)/pokedex/index"
+            name="(content)/players/[id]"
             options={{
-              title: 'Pokedex',
+              title: 'Edit player',
               headerTitleAlign: 'left',
               headerShadowVisible: false,
               headerTintColor: Colors[colorScheme ?? 'light'].text,
@@ -59,11 +59,10 @@ export default function RootLayout() {
               animation: 'slide_from_right',
             }}
           />
-          {/* Added details route header without title */}
           <Stack.Screen
-            name="(content)/pokedex/[name]"
+            name="(content)/players/add"
             options={{
-              title: '',
+              title: 'Add player',
               headerTitleAlign: 'left',
               headerShadowVisible: false,
               headerTintColor: Colors[colorScheme ?? 'light'].text,
@@ -73,9 +72,9 @@ export default function RootLayout() {
                 fontWeight: '700',
                 color: Colors[colorScheme ?? 'light'].text,
               },
-              header: ({ navigation }) => (
+              header: ({ options, navigation }) => (
                 <AppHeader
-                  title=""
+                  title={(options?.title as string) || ''}
                   showBackButton={navigation.canGoBack()}
                   onPressBack={() => navigation.goBack()}
                 />

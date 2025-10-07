@@ -1,6 +1,7 @@
 import { AppHeader } from '@/components/headers/AppHeader';
 import { Colors } from '@/constants/color';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { usePlayersStore } from '@/store/usePlayersStore';
 import { Octicons } from '@expo/vector-icons';
 import { HeaderBackButton } from '@react-navigation/elements';
 import { Tabs, useRouter } from 'expo-router';
@@ -9,6 +10,7 @@ import { Platform } from 'react-native';
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const router = useRouter();
+  const selectedCount = usePlayersStore((s) => s.players.filter((p) => p.active).length);
 
   return (
     <Tabs
@@ -28,18 +30,30 @@ export default function TabLayout() {
           fontWeight: '700',
           color: Colors[colorScheme ?? 'light'].text,
         },
-        header: ({ options }) => (
-          <AppHeader
-            title={
-              navigation.getState()?.routeNames[navigation.getState().index] === 'index'
-                ? ''
-                : (options?.title as string) || ''
-            }
-            showBackButton={navigation.canGoBack()}
-            onPressBack={() => navigation.goBack()}
-            onPressRight={() => router.push('/(content)/config')}
-          />
-        ),
+        header: ({ options }) => {
+          const state = navigation.getState?.();
+          const currentRouteName = state?.routes?.[state.index]?.name;
+          const showAdd = currentRouteName === 'explore';
+          const isHome = currentRouteName === 'index';
+          const isPlayers = currentRouteName === 'explore';
+          return (
+            <AppHeader
+              title={
+                isHome
+                  ? ''
+                  : isPlayers
+                    ? `${(options?.title as string) || ''} (${selectedCount})`
+                    : (options?.title as string) || ''
+              }
+              showBackButton={navigation.canGoBack()}
+              onPressBack={() => navigation.goBack()}
+              onPressRightSecondary={
+                showAdd ? () => router.push('/(content)/players/add') : undefined
+              }
+              onPressRight={isHome ? () => router.push('/(content)/config') : undefined}
+            />
+          );
+        },
         tabBarStyle: Platform.select({
           ios: {
             position: 'absolute',

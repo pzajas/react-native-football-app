@@ -1,189 +1,24 @@
-import { Player, players as seedPlayers } from '@/api/data';
+import { players as seedPlayers } from '@/api/data';
+import type { Player, Team } from '@/types/types';
+import { nextPlayerId } from '@/utils/players';
+import { generateTeamsBalanced } from '@/utils/teams';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-export type Team = { id: string; name: string; players: Player[] };
+// const RATINGS: Player['rating'][] = ['S', 'A', 'B', 'C', 'D'];
 
-const RATINGS: Player['rating'][] = ['S', 'A', 'B', 'C'];
-
-const TEAM_NAMES: string[] = [
-  'Nutmegged Ninjas',
-  'Crossbar Crew',
-  'Volley Vipers',
-  'Slide Tackle Squad',
-  'Offside Oracles',
-  'Corner Kings',
-  'Header Heroes',
-  'Wing Wizards',
-  'Pitch Pirates',
-  'Counter Attack',
-  'Through-Ball Tribe',
-  'Clean Sheet Co.',
-  'Tiki-Taka Titans',
-  'Pressing Penguins',
-  'Banana Bandits',
-  'Red Card Rascals',
-  'Nutmeg Nation',
-  'Boots & Glory',
-  'Shinpad Syndicate',
-  'Grass Stains Utd',
-  'Meg Merchants',
-  'Last-Minute Lads',
-  'Extra Time Emps',
-  'Golden Goal Gang',
-  'Panenka Pals',
-  'Rabona Rovers',
-  'Step-over Society',
-  'Cruyff Collective',
-  'Slide Whistle FC',
-  'Bus Parkers FC',
-  'High Pressers',
-  'False Nine Fam',
-  'Sweeper Keepers',
-  'Long Ball Llamas',
-  'Nutmeg Narwhals',
-  'Offside Otters',
-  'Corner Connoisseurs',
-  'VAR Victims',
-  'Honey Badgers',
-  'Upper 90 Union',
-  'Sunday League',
-  'Cross & Nosh',
-  'Two-Foot Flamingos',
-  'Meg & Cheese',
-  'Toe Poke Troupe',
-  'Backheel Band',
-  'Bar & In Battalion',
-  'Woodwork Wanderers',
-  'Dribble Dwarves',
-  'Gaffer’s Favs',
-  'Bottle Warriors',
-  'Bib Brigade',
-  'Cone Collectors',
-  'Warm-up Warlords',
-  'Puddle Passers',
-  'Mud Bath Mavs',
-  'Touchline Bards',
-  'Stoppage Scholars',
-  'Whistle Whisperers',
-  'Tackle Squirrels',
-  'Half-Volley Hogs',
-  'Pitchside Poets',
-  'Nutmeg Noodles',
-  'Hat Trick Fund',
-  'Throw-In Thinkers',
-  'Meg Machine',
-  'Tactical Tacos',
-  'Stepover Subs',
-  'Wingback Wombats',
-  'Through-Ball Turtles',
-  'Box-to-Box Badgers',
-  'Bench Warmers',
-  'Sub Station',
-  'Captain’s Band',
-  'Clean Sheet Circus',
-  'Pressed Ham Utd',
-  'Cross-Stitchers',
-  'Shin-Kick Shoguns',
-  'Cleat Beat',
-  'Umbrella Ultras',
-  'Meg City Rollers',
-  'Slide & Seek',
-  'Goal Mouth Gophers',
-  'Parking Lot Pelés',
-  'Nutmeg Notary',
-  'Header Hamsters',
-  'Corner Pocket FC',
-  'Pitch Perfect',
-  'Offside Optimists',
-  'Tactical Teapots',
-  'Bar Down Bards',
-  'Meg-a-Tron',
-  'Dynamo Dinks',
-  'Lob & Order',
-  'Chip Shot Chaps',
-  'Through-Legs Lg',
-  'Footwork Faction',
-  'Scrimmage Grems',
-  'Banter & Boots',
-  'Set Piece Mages',
-  'Nutmeg Navigators',
-  'Midfield Maestros',
-  'Counter Press Koalas',
-  'Grassroots Geni',
-  'Volley Llamas',
-  'Shinpad Sharks',
-  'Stepover Seals',
-  'Elasticos & Co.',
-  'Outside-Boot Co.',
-];
-
-function generateBalancedTeamsFrom(players: Player[], numTeams: number): Team[] {
-  const byRating: Record<Player['rating'], Player[]> = {
-    S: [],
-    A: [],
-    B: [],
-    C: [],
-  };
-  players.forEach((p) => byRating[p.rating].push(p));
-
-  // Shuffle within each rating tier
-  const shuffle = <T>(arr: T[]) => {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
-  RATINGS.forEach((r) => (byRating[r] = shuffle(byRating[r])));
-
-  const pickTeamNames = (count: number): string[] => {
-    const MAX = 20;
-    const pool = shuffle(TEAM_NAMES).map((n) => (n.length > MAX ? n.slice(0, MAX - 1) + '…' : n));
-    const names = pool.slice(0, Math.min(count, pool.length));
-    while (names.length < count) {
-      const next = `Team ${names.length + 1}`;
-      names.push(next);
-    }
-    return names;
-  };
-
-  const names = pickTeamNames(numTeams);
-  const teams: Team[] = Array.from({ length: numTeams }, (_, i) => ({
-    id: `t${i + 1}`,
-    name: names[i],
-    players: [],
-  }));
-
-  const pickLeastFilledTeamIndex = () => {
-    let minIndex = 0;
-    let minCount = teams[0].players.length;
-    for (let i = 1; i < teams.length; i++) {
-      const count = teams[i].players.length;
-      if (count < minCount) {
-        minCount = count;
-        minIndex = i;
-      }
-    }
-    return minIndex;
-  };
-
-  // Distribute by tiers while always placing into the currently least-filled team
-  RATINGS.forEach((r) => {
-    for (const p of byRating[r]) {
-      const idx = pickLeastFilledTeamIndex();
-      teams[idx].players.push(p);
-    }
-  });
-
-  return teams;
-}
+// Cycle through all roles: A -> GK -> ST -> DF -> PM -> A
+const ROLE_CYCLE: Player['role'][] = ['A', 'GK', 'ST', 'DF', 'PM'];
+const toggleRoleValue = (role: Player['role']): Player['role'] => {
+  const idx = ROLE_CYCLE.indexOf(role);
+  return ROLE_CYCLE[(idx + 1) % ROLE_CYCLE.length] ?? 'A';
+};
 
 interface PlayersState {
   players: Player[];
   addPlayer: (player: Omit<Player, 'id'>) => void;
+  updatePlayer: (id: string, changes: Partial<Omit<Player, 'id'>>) => void;
   removePlayer: (id: string) => void;
   toggleActive: (id: string) => void;
   resetToSeed: () => void;
@@ -192,6 +27,7 @@ interface PlayersState {
   setNumTeams: (n: number) => void;
   lastAssignment: Record<string, string> | null;
   movePlayerToTeam: (playerId: string, targetTeamId: string) => void;
+  toggleRole: (playerId: string) => void;
   randomizeTeams: (numTeams?: number) => void;
 }
 
@@ -201,10 +37,14 @@ export const usePlayersStore = create<PlayersState>()(
       players: seedPlayers,
       addPlayer: (player) =>
         set((state) => {
-          const nextId = `p${Math.max(0, ...state.players.map((p) => parseInt(p.id.replace('p', '') || '0'))) + 1}`;
+          const nextId = nextPlayerId(state.players);
           const next: Player = { id: nextId, ...player } as Player;
           return { players: [...state.players, next] } as PlayersState;
         }),
+      updatePlayer: (id, changes) =>
+        set((state) => ({
+          players: state.players.map((p) => (p.id === id ? { ...p, ...changes } : p)),
+        })),
       removePlayer: (id) => set((state) => ({ players: state.players.filter((p) => p.id !== id) })),
       toggleActive: (id) =>
         set((state) => ({
@@ -228,6 +68,12 @@ export const usePlayersStore = create<PlayersState>()(
           }
           return { generatedTeams: teams } as PlayersState;
         }),
+      toggleRole: (playerId) =>
+        set((state) => ({
+          players: state.players.map((p) =>
+            p.id === playerId ? { ...p, role: toggleRoleValue(p.role) } : p,
+          ),
+        })),
       randomizeTeams: (argNumTeams) => {
         const n = argNumTeams ?? get().numTeams;
         const active = get().players.filter((p) => p.active);
@@ -237,7 +83,7 @@ export const usePlayersStore = create<PlayersState>()(
         let teams: Team[] = [];
         let assignment: Record<string, string> = {};
         while (attempt < maxAttempts) {
-          teams = generateBalancedTeamsFrom(active, Math.max(2, n));
+          teams = generateTeamsBalanced(active, Math.max(2, n));
           assignment = {};
           for (const t of teams) {
             for (const p of t.players) assignment[p.id] = t.id;
@@ -258,7 +104,7 @@ export const usePlayersStore = create<PlayersState>()(
     {
       name: 'players-store',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 5,
+      version: 8,
       migrate: async (persisted: any, version) => {
         if (!persisted) return persisted;
         if (version < 2) {
@@ -270,8 +116,32 @@ export const usePlayersStore = create<PlayersState>()(
         if (version < 4) {
           persisted = { ...persisted, lastAssignment: null };
         }
-        if (version < 5) {
-          return { ...persisted };
+        if (version < 7) {
+          const toCode = (r: any) => {
+            switch (r) {
+              case 'GK':
+              case 'ST':
+              case 'DF':
+              case 'PM':
+              case 'A':
+                return r;
+              case 'striker':
+                return 'ST';
+              case 'defender':
+                return 'DF';
+              case 'playmaker':
+                return 'PM';
+              case 'goalkeeper':
+                return 'GK';
+              case 'any':
+              default:
+                return 'A';
+            }
+          };
+          const players = Array.isArray(persisted.players)
+            ? persisted.players.map((p: any) => ({ ...p, role: toCode(p?.role) }))
+            : undefined;
+          return { ...persisted, players };
         }
         return persisted;
       },

@@ -19,7 +19,7 @@ export default function ConfigScreen() {
   };
 
   return (
-    <View className="flex-1 px-5 py-5 bg-surfaceSecondary dark:bg-surfaceSecondary-dark">
+    <View className="flex-1 px-2 py-5 bg-surfaceSecondary dark:bg-surfaceSecondary-dark">
       <View className="flex-row justify-between items-center">
         <ThemedText weight="bold" className="text-[20px]" color="text">
           Teams
@@ -47,7 +47,7 @@ export default function ConfigScreen() {
         </View>
       </View>
 
-      <View className="absolute right-0 left-0 px-5" style={{ bottom: insets.bottom + 16 }}>
+      <View className="absolute right-0 left-0 px-2" style={{ bottom: insets.bottom + 16 }}>
         <Button title="Apply" onPress={apply} />
       </View>
     </View>

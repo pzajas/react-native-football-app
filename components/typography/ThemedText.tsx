@@ -1,10 +1,10 @@
-import { Colors } from '@/constants/color';
-import { ThemedTextProps } from '@/types/types';
+import {
+  ThemedTextColorName,
+  ThemedTextProps,
+  ThemedTextSize,
+  ThemedTextWeight,
+} from '@/types/types';
 import { Text } from 'react-native';
-
-export type ThemedTextSize = 'small' | 'medium' | 'large';
-export type ThemedTextWeight = 'regular' | 'medium' | 'bold';
-export type ThemedTextColorName = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 const sizeToClass: Record<ThemedTextSize, string> = {
   small: 'text-[14px]',

@@ -5,13 +5,26 @@ export type ThemedTextSize = 'small' | 'medium' | 'large';
 export type ThemedTextWeight = 'regular' | 'medium' | 'bold';
 export type ThemedTextColorName = keyof typeof Colors.light & keyof typeof Colors.dark;
 
+export type PlayerRole = 'A' | 'GK' | 'ST' | 'DF' | 'PM';
+
+export type Team = { id: string; name: string; players: Player[] };
+
+export type Player = {
+  id: string;
+  name: string;
+  rating: 'S' | 'A' | 'B' | 'C' | 'D';
+  description: string;
+  active: boolean;
+  role: PlayerRole;
+};
+
 export interface AppHeaderProps {
   title: string;
   showBackButton?: boolean;
   onPressBack?: () => void;
   onPressRight?: () => void;
+  onPressRightSecondary?: () => void;
 }
-
 export interface ThemedTextProps extends Omit<TextProps, 'style' | 'children'> {
   children: React.ReactNode;
   size?: ThemedTextSize;
