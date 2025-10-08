@@ -1,47 +1,42 @@
 import { Button } from '@/components/buttons/PrimaryButton';
 import { ThemedText } from '@/components/typography/ThemedText';
 import { usePlayersStore } from '@/store/usePlayersStore';
-import type { Player, PlayerRole } from '@/types/types';
+import type { Player } from '@/types/types';
+import { Rate } from '@/utils/rate';
+import { Role } from '@/utils/role';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const RATINGS: ('S' | 'A' | 'B' | 'C' | 'D')[] = ['S', 'A', 'B', 'C', 'D'];
-const ROLES: PlayerRole[] = ['A', 'GK', 'ST', 'DF', 'PM'];
+// Use the utility methods from Role and Rate classes
 
 export default function AddPlayerScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const addPlayer = usePlayersStore((s) => s.addPlayer);
   const [name, setName] = useState('');
-  const [rating, setRating] = useState<'S' | 'A' | 'B' | 'C' | 'D'>('A');
+  const [rating, setRating] = useState<Rate>(Rate.A);
   const [description, setDescription] = useState('');
-  const [role, setRole] = useState<PlayerRole>('A');
+  const [role, setRole] = useState<Role>(Role.AN);
 
   const handleCancel = () => {
     router.back();
   };
 
   const cycleRating = () => {
-    const idx = RATINGS.indexOf(rating);
-    const next = RATINGS[(idx + 1) % RATINGS.length];
-    setRating(next);
+    setRating(Rate.next(rating));
   };
 
   const cycleRole = () => {
-    const idx = ROLES.indexOf(role);
-    const next = ROLES[(idx + 1) % ROLES.length];
-    setRole(next);
+    setRole(Role.next(role));
   };
-
-  const mapRole = (r: PlayerRole): Player['role'] => r;
 
   const isValid = name.trim().length > 0 && description.trim().length > 0;
 
   const handleSave = () => {
     if (!isValid) return;
-    addPlayer({ name, rating, description, role: mapRole(role), active: false });
+    addPlayer({ name, rating, description, role, active: false });
     router.back();
   };
 
@@ -62,7 +57,7 @@ export default function AddPlayerScreen() {
             accessibilityRole="button"
             accessibilityLabel="Toggle role"
           >
-            <ThemedText color="text">{role}</ThemedText>
+            <ThemedText color="text">{role.code}</ThemedText>
           </Pressable>
           <Pressable
             onPress={cycleRating}
@@ -70,7 +65,7 @@ export default function AddPlayerScreen() {
             accessibilityRole="button"
             accessibilityLabel="Toggle rating"
           >
-            <ThemedText color="text">{rating}</ThemedText>
+            <ThemedText color="text">{rating.code}</ThemedText>
           </Pressable>
         </View>
       </View>

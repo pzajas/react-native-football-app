@@ -1,19 +1,12 @@
 import { players as seedPlayers } from '@/api/data';
 import type { Player, Team } from '@/types/types';
 import { nextPlayerId } from '@/utils/players';
-import { generateTeamsBalanced } from '@/utils/teams';
+import { generateTeams } from '@/utils/teams';
+import { Rate } from '@/utils/rate';
+import { Role } from '@/utils/role';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-
-// const RATINGS: Player['rating'][] = ['S', 'A', 'B', 'C', 'D'];
-
-// Cycle through all roles: A -> GK -> ST -> DF -> PM -> A
-const ROLE_CYCLE: Player['role'][] = ['A', 'GK', 'ST', 'DF', 'PM'];
-const toggleRoleValue = (role: Player['role']): Player['role'] => {
-  const idx = ROLE_CYCLE.indexOf(role);
-  return ROLE_CYCLE[(idx + 1) % ROLE_CYCLE.length] ?? 'A';
-};
 
 interface PlayersState {
   players: Player[];
@@ -71,7 +64,7 @@ export const usePlayersStore = create<PlayersState>()(
       toggleRole: (playerId) =>
         set((state) => ({
           players: state.players.map((p) =>
-            p.id === playerId ? { ...p, role: toggleRoleValue(p.role) } : p,
+            p.id === playerId ? { ...p, role: Role.next(p.role) } : p,
           ),
         })),
       randomizeTeams: (argNumTeams) => {
@@ -83,7 +76,7 @@ export const usePlayersStore = create<PlayersState>()(
         let teams: Team[] = [];
         let assignment: Record<string, string> = {};
         while (attempt < maxAttempts) {
-          teams = generateTeamsBalanced(active, Math.max(2, n));
+          teams = generateTeams(active, Math.max(2, n));
           assignment = {};
           for (const t of teams) {
             for (const p of t.players) assignment[p.id] = t.id;
@@ -117,29 +110,57 @@ export const usePlayersStore = create<PlayersState>()(
           persisted = { ...persisted, lastAssignment: null };
         }
         if (version < 7) {
-          const toCode = (r: any) => {
+          const normalizeRole = (r: any): Role => {
+            if (r instanceof Role) return r;
+
             switch (r) {
               case 'GK':
+                return Role.GK;
               case 'ST':
+                return Role.ST;
               case 'DF':
+                return Role.DF;
               case 'PM':
-              case 'A':
-                return r;
+                return Role.PM;
+              case 'AN':
+                return Role.AN;
               case 'striker':
-                return 'ST';
+                return Role.ST;
               case 'defender':
-                return 'DF';
+                return Role.DF;
               case 'playmaker':
-                return 'PM';
+                return Role.PM;
               case 'goalkeeper':
-                return 'GK';
+                return Role.GK;
               case 'any':
               default:
-                return 'A';
+                return Role.AN;
+            }
+          };
+
+          const normalizeRating = (r: any): Rate => {
+            if (r instanceof Object && 'code' in r) return r;
+
+            switch (r) {
+              case 'S':
+                return Rate.S;
+              case 'A':
+                return Rate.A;
+              case 'B':
+                return Rate.B;
+              case 'C':
+                return Rate.C;
+              case 'D':
+              default:
+                return Rate.D;
             }
           };
           const players = Array.isArray(persisted.players)
-            ? persisted.players.map((p: any) => ({ ...p, role: toCode(p?.role) }))
+            ? persisted.players.map((p: any) => ({
+                ...p,
+                role: normalizeRole(p?.role),
+                rating: normalizeRating(p?.rating),
+              }))
             : undefined;
           return { ...persisted, players };
         }

@@ -1,18 +1,15 @@
 import { Button } from '@/components/buttons/PrimaryButton';
 import { ThemedText } from '@/components/typography/ThemedText';
 import { usePlayersStore } from '@/store/usePlayersStore';
-import type { Player, PlayerRole } from '@/types/types';
+import type { Player } from '@/types/types';
+import { Rate } from '@/utils/rate';
+import { Role } from '@/utils/role';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const RATINGS: Player['rating'][] = ['S', 'A', 'B', 'C', 'D'];
-const ROLES: PlayerRole[] = ['A', 'GK', 'ST', 'DF', 'PM'];
-
-const mapRole = (r: PlayerRole): Player['role'] => r;
-
-const uiRoleFromPlayerRole = (role: Player['role']): PlayerRole => role;
+// Use the utility methods from Role and Rate classes
 
 export default function EditPlayerScreen() {
   const router = useRouter();
@@ -25,21 +22,17 @@ export default function EditPlayerScreen() {
   const player = useMemo(() => players.find((p) => p.id === id), [players, id]);
 
   const [name, setName] = useState(player?.name ?? '');
-  const [rating, setRating] = useState<Player['rating']>(player?.rating ?? 'A');
+  const [rating, setRating] = useState<Rate>(player?.rating ?? Rate.A);
   const [description, setDescription] = useState(player?.description ?? '');
-  const [role, setRole] = useState<PlayerRole>(uiRoleFromPlayerRole(player?.role ?? 'A'));
+  const [role, setRole] = useState<Role>(player?.role ?? Role.AN);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const cycleRating = () => {
-    const idx = RATINGS.indexOf(rating);
-    const next = RATINGS[(idx + 1) % RATINGS.length];
-    setRating(next);
+    setRating(Rate.next(rating));
   };
 
   const cycleRole = () => {
-    const idx = ROLES.indexOf(role);
-    const next = ROLES[(idx + 1) % ROLES.length];
-    setRole(next);
+    setRole(Role.next(role));
   };
 
   const handleSave = () => {
@@ -48,7 +41,7 @@ export default function EditPlayerScreen() {
       name,
       rating,
       description,
-      role: mapRole(role),
+      role,
     });
     router.back();
   };
@@ -87,7 +80,7 @@ export default function EditPlayerScreen() {
             accessibilityRole="button"
             accessibilityLabel="Toggle role"
           >
-            <ThemedText color="text">{role}</ThemedText>
+            <ThemedText color="text">{role.code}</ThemedText>
           </Pressable>
           <Pressable
             onPress={cycleRating}
@@ -95,7 +88,7 @@ export default function EditPlayerScreen() {
             accessibilityRole="button"
             accessibilityLabel="Toggle rating"
           >
-            <ThemedText color="text">{rating}</ThemedText>
+            <ThemedText color="text">{rating.code}</ThemedText>
           </Pressable>
         </View>
       </View>

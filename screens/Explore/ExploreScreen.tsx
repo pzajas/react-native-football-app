@@ -1,5 +1,7 @@
 import { ThemedText } from '@/components/typography/ThemedText';
 import { usePlayersStore } from '@/store/usePlayersStore';
+import { Player } from '@/types/types';
+import { Role } from '@/utils/role';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -46,7 +48,7 @@ export const ExploreScreen = () => {
           <View
             className={
               item.active
-                ? item.role === 'GK'
+                ? item.role.code === Role.GK.code
                   ? 'px-0 py-0 bg-surfaceActionPress'
                   : 'px-0 py-0 bg-surfaceAction'
                 : 'px-0 py-0 bg-surfacePrimary dark:bg-surfacePrimary-dark'
@@ -88,7 +90,7 @@ export const ExploreScreen = () => {
                   className={item.active ? 'text-textWhite' : ''}
                   color="text"
                 >
-                  {item.role}
+                  {item.role.code}
                 </ThemedText>
               </Pressable>
             </View>
