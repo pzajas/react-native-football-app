@@ -1,6 +1,7 @@
 import { Button } from '@/components/buttons/PrimaryButton';
 import { ThemedText } from '@/components/typography/ThemedText';
 import { usePlayersStore } from '@/store/usePlayersStore';
+import { Role } from '@/utils/role';
 import { getTeamHeaderBg } from '@/utils/ui';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useRouter } from 'expo-router';
@@ -17,19 +18,8 @@ export const HomeScreen = () => {
   const movePlayerToTeam = usePlayersStore((s) => s.movePlayerToTeam);
   const [movePlayerId, setMovePlayerId] = useState<string | null>(null);
 
-  const displayRole = (role: string) => {
-    switch (role) {
-      case 'striker':
-        return 'ST';
-      case 'defender':
-        return 'DF';
-      case 'playmaker':
-        return 'PM';
-      case 'any':
-        return 'A';
-      default:
-        return role;
-    }
+  const displayRole = (role: Role) => {
+    return role.code;
   };
 
   const closeMove = () => setMovePlayerId(null);
@@ -71,7 +61,7 @@ export const HomeScreen = () => {
                         router.push({ pathname: '/(content)/players/[id]', params: { id: p.id } })
                       }
                     >
-                      <Button title={`${p.name} (${displayRole(p.role as any)})`} variant="ghost" />
+                      <Button title={`${p.name} (${displayRole(p.role)})`} variant="ghost" />
                     </Pressable>
                   ))}
                 </ScrollView>
