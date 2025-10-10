@@ -77,7 +77,7 @@ export const players: Player[] = [
   },
   {
     id: 'p10',
-    name: 'Zajas',
+    name: 'Peter',
     rating: Rate.A,
     description: 'description',
     active: false,

@@ -1,6 +1,7 @@
 import { Colors } from '@/constants/color';
 import { Rate } from '@/utils/rate';
 import { Role } from '@/utils/role';
+import type { ReactNode } from 'react';
 import { TextProps } from 'react-native';
 
 export type ThemedTextSize = 'small' | 'medium' | 'large';
@@ -26,7 +27,7 @@ export interface AppHeaderProps {
   onPressRightSecondary?: () => void;
 }
 export interface ThemedTextProps extends Omit<TextProps, 'style' | 'children'> {
-  children: React.ReactNode;
+  children: ReactNode;
   size?: ThemedTextSize;
   weight?: ThemedTextWeight;
   color?: ThemedTextColorName;
