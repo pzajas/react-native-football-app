@@ -6,6 +6,7 @@ import { Octicons } from '@expo/vector-icons';
 import { HeaderBackButton } from '@react-navigation/elements';
 import { Tabs, useRouter } from 'expo-router';
 import { Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -33,24 +34,19 @@ export default function TabLayout() {
         header: ({ options }) => {
           const state = navigation.getState?.();
           const currentRouteName = state?.routes?.[state.index]?.name;
-          const showAdd = currentRouteName === 'explore';
-          const isHome = currentRouteName === 'index';
-          const isPlayers = currentRouteName === 'explore';
-          return (
+          const isTeamsScreen = currentRouteName === 'teams';
+          return isTeamsScreen ? (
+            <SafeAreaView
+              edges={['top']}
+              className="bg-surfacePrimary dark:bg-surfacePrimary-dark"
+            ></SafeAreaView>
+          ) : (
             <AppHeader
-              title={
-                isHome
-                  ? ''
-                  : isPlayers
-                    ? `${(options?.title as string) || ''} (${selectedCount})`
-                    : (options?.title as string) || ''
-              }
+              title={`${(options?.title as string) || ''} (${selectedCount})`}
               showBackButton={navigation.canGoBack()}
               onPressBack={() => navigation.goBack()}
-              onPressRightSecondary={
-                showAdd ? () => router.push('/(content)/players/add') : undefined
-              }
-              onPressRight={isHome ? () => router.push('/(content)/config') : undefined}
+              onPressRightSecondary={() => router.push('/(content)/players/add')}
+              onPressRight={() => router.push('/(content)/config')}
             />
           );
         },
@@ -63,7 +59,7 @@ export default function TabLayout() {
       })}
     >
       <Tabs.Screen
-        name="index"
+        name="teams"
         options={{
           title: '',
           tabBarLabel: 'Teams',
@@ -73,7 +69,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="players"
         options={{
           title: 'Players',
           tabBarIcon: ({ color, size, focused }) => (

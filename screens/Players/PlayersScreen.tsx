@@ -1,13 +1,12 @@
 import { ThemedText } from '@/components/typography/ThemedText';
 import { usePlayersStore } from '@/store/usePlayersStore';
-import { Player } from '@/types/types';
 import { Role } from '@/utils/role';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Platform, Pressable, View } from 'react-native';
 
-export const ExploreScreen = () => {
+export const PlayersScreen = () => {
   const router = useRouter();
   const tabBarHeight = useBottomTabBarHeight();
   const bottomInset = Platform.OS === 'ios' ? tabBarHeight : 0;

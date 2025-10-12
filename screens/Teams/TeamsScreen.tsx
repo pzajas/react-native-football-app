@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 
-export const HomeScreen = () => {
+export const TeamsScreen = () => {
   const router = useRouter();
   const tabBarHeight = useBottomTabBarHeight();
   const bottomInset = Platform.OS === 'ios' ? tabBarHeight : 0;
@@ -17,10 +17,6 @@ export const HomeScreen = () => {
   const randomizeTeams = usePlayersStore((s) => s.randomizeTeams);
   const movePlayerToTeam = usePlayersStore((s) => s.movePlayerToTeam);
   const [movePlayerId, setMovePlayerId] = useState<string | null>(null);
-
-  const displayRole = (role: Role) => {
-    return role.code;
-  };
 
   const closeMove = () => setMovePlayerId(null);
   const handleMove = (teamId: string) => {
@@ -49,7 +45,7 @@ export const HomeScreen = () => {
                   style={{ backgroundColor: getTeamHeaderBg(index) }}
                 >
                   <ThemedText weight="medium" color="text" className="text-center">
-                    {item.name}
+                    {item.name} ({item.players.length})
                   </ThemedText>
                 </View>
                 <ScrollView className="flex-1 mt-3" nestedScrollEnabled>
@@ -61,7 +57,7 @@ export const HomeScreen = () => {
                         router.push({ pathname: '/(content)/players/[id]', params: { id: p.id } })
                       }
                     >
-                      <Button title={`${p.name} (${displayRole(p.role)})`} variant="ghost" />
+                      <Button title={`${p.name}`} variant="ghost" />
                     </Pressable>
                   ))}
                 </ScrollView>
