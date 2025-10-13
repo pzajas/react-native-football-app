@@ -2,10 +2,12 @@ import { Button } from '@/components/buttons/PrimaryButton';
 import { ThemedText } from '@/components/typography/ThemedText';
 import { usePlayersStore } from '@/store/usePlayersStore';
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ConfigScreen() {
+  const router = useRouter();
   const numTeams = usePlayersStore((s) => s.numTeams);
   const setNumTeams = usePlayersStore((s) => s.setNumTeams);
   const [teams, setTeams] = useState(numTeams);
@@ -16,6 +18,7 @@ export default function ConfigScreen() {
 
   const apply = () => {
     setNumTeams(teams);
+    router.push('/(tabs)/players');
   };
 
   return (
